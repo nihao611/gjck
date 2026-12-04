@@ -344,6 +344,67 @@
   .footer-inner a{color:#98a1ae;text-decoration:none;}
   .footer-inner a:hover{color:var(--primary);}
 
+  /* ===== 赞赏弹窗 ===== */
+  .modal{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .modal.open{display:flex;}
+  .modal-backdrop{
+    position:absolute;
+    inset:0;
+    background:rgba(22,30,48,.46);
+    -webkit-backdrop-filter:blur(4px);
+    backdrop-filter:blur(4px);
+  }
+  .modal-card{
+    position:relative;
+    width:100%;
+    max-width:330px;
+    padding:26px 24px 20px;
+    background:var(--surface);
+    border-radius:20px;
+    box-shadow:0 24px 60px rgba(20,40,80,.26);
+    text-align:center;
+    animation:pop .22s ease;
+  }
+  @keyframes pop{
+    from{opacity:0;transform:translateY(10px) scale(.97);}
+    to{opacity:1;transform:none;}
+  }
+  .modal-card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600;}
+  .modal-card p{margin:0 0 14px;font-size:.85rem;color:var(--muted);line-height:1.6;}
+  .modal-card img{
+    width:100%;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+  .modal-card .modal-tip{margin:12px 0 0;font-size:.76rem;color:#a8b0bc;}
+  .modal-close{
+    position:absolute;
+    top:8px;
+    right:10px;
+    width:34px;
+    height:34px;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:#98a1ae;
+    font-size:1.35rem;
+    line-height:1;
+    cursor:pointer;
+    transition:background-color .2s ease,color .2s ease;
+  }
+  .modal-close:hover{background:#f1f4f9;color:var(--text);}
+  body.modal-open{overflow:hidden;}
+  .sponsor-hint{margin:14px 0 0;font-size:.82rem;color:#9aa3b0;}
+
   /* ===== 轻提示 ===== */
   .toast{
     position:fixed;
@@ -536,8 +597,9 @@
       <h3>如果它帮到了你</h3>
       <p>所有工具都免费提供。若你愿意支持后续的开发与维护，可以请我喝一杯咖啡——每一份心意都会被认真记住。</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="#" data-placeholder="微信赞赏码">微信赞赏</a>
+        <button type="button" class="btn btn-primary" id="sponsorBtn" aria-haspopup="dialog" aria-controls="sponsorModal">微信赞赏</button>
       </div>
+      <p class="sponsor-hint">点击后出现二维码，微信扫码即可，金额随意</p>
     </div>
   </section>
 
@@ -550,6 +612,18 @@
     <span>自动工具 · 用心做小而美的软件</span>
   </div>
 </footer>
+
+<!-- ===== 微信赞赏弹窗 ===== -->
+<div class="modal" id="sponsorModal" role="dialog" aria-modal="true" aria-labelledby="sponsorTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <button type="button" class="modal-close" data-close aria-label="关闭">&times;</button>
+    <h3 id="sponsorTitle">微信赞赏</h3>
+    <p>打开微信「扫一扫」识别下方二维码，金额随意</p>
+    <img src="https://nihao611.github.io/gjck/wechat-qr.png" alt="微信赞赏二维码">
+    <p class="modal-tip">仅用于赞助支持，请确认收款人后再支付</p>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -655,6 +729,37 @@
       toast(el.getAttribute('data-soon'));
     });
   });
+
+  /* ===== 微信赞赏弹窗 ===== */
+  var sponsorBtn = document.getElementById('sponsorBtn');
+  var sponsorModal = document.getElementById('sponsorModal');
+  var lastFocused = null;
+
+  function openModal() {
+    lastFocused = document.activeElement;
+    sponsorModal.classList.add('open');
+    sponsorModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    var closeBtn = sponsorModal.querySelector('.modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal() {
+    sponsorModal.classList.remove('open');
+    sponsorModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  if (sponsorBtn && sponsorModal) {
+    sponsorBtn.addEventListener('click', openModal);
+    Array.prototype.forEach.call(sponsorModal.querySelectorAll('[data-close]'), function (el) {
+      el.addEventListener('click', closeModal);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sponsorModal.classList.contains('open')) closeModal();
+    });
+  }
 })();
 </script>
 </body>
