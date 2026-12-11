@@ -269,8 +269,13 @@
   }
   .dl-split .split-main{
     flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
     border-radius:12px 0 0 12px;
   }
+  .arch-tag{font-size:.72rem;font-weight:600;opacity:.7;}
   .dl-split .split-arrow{
     width:46px;
     padding:10px 0;
@@ -315,6 +320,7 @@
     font-size:.9rem;
     color:var(--text);
     text-align:left;
+    text-decoration:none;
     cursor:pointer;
   }
   .dl-menu-item:hover{background:#f1f5fc;color:var(--primary);}
@@ -593,12 +599,12 @@
         <p class="meta">最新版本 v1.0.0</p>
         <p class="meta-sub">适用于 Windows 7 ~ Windows 11</p>
         <div class="dl-split" id="winSplit">
-          <a class="btn split-main" id="winDownload" href="https://github.com/nihao611/gjck/releases/download/v1.0.0/AutoPowerTool.exe">下载</a>
+          <a class="btn split-main" id="winDownload" href="https://github.com/nihao611/gjck/releases/download/v1.0.0/AutoPowerTool-compat-x64.exe">下载 <span class="arch-tag">x64</span></a>
           <button type="button" class="btn split-arrow" id="winSplitBtn" aria-label="选择版本" aria-expanded="false" aria-haspopup="true">
             <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="dl-menu" id="winMenu" role="menu">
-            <button type="button" class="dl-menu-item" role="menuitem" data-soon="Windows 32 位版本正在开发中，敬请期待">32 位版本</button>
+            <a class="dl-menu-item" role="menuitem" href="https://github.com/nihao611/gjck/releases/download/v1.0.0/AutoPowerTool-compat-x86.exe">x86 版本（32 位）</a>
           </div>
         </div>
       </article>
@@ -812,6 +818,7 @@
   /* ===== Windows 版本下拉 ===== */
   var winSplit = document.getElementById('winSplit');
   var winSplitBtn = document.getElementById('winSplitBtn');
+  var winMenu = document.getElementById('winMenu');
   if (winSplit && winSplitBtn) {
     winSplitBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -824,6 +831,12 @@
         winSplitBtn.setAttribute('aria-expanded', 'false');
       }
     });
+    if (winMenu) {
+      winMenu.addEventListener('click', function () {
+        winSplit.classList.remove('open');
+        winSplitBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
   }
 
   /* ===== 微信赞赏弹窗 ===== */
