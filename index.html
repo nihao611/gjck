@@ -259,6 +259,65 @@
     box-shadow:none;
     transform:none;
   }
+
+  /* ===== Windows 版本下拉 ===== */
+  .dl-split{
+    position:relative;
+    width:100%;
+    margin-top:auto;
+    display:flex;
+  }
+  .dl-split .split-main{
+    flex:1;
+    border-radius:12px 0 0 12px;
+  }
+  .dl-split .split-arrow{
+    width:46px;
+    padding:10px 0;
+    border-left:1px solid rgba(91,141,239,.18);
+    border-radius:0 12px 12px 0;
+  }
+  .dl-split .split-arrow svg{
+    width:16px;
+    height:16px;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    transition:transform .2s ease;
+  }
+  .dl-split.open .split-arrow svg{transform:rotate(180deg);}
+  .dl-menu{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:calc(100% + 8px);
+    display:none;
+    flex-direction:column;
+    gap:2px;
+    padding:6px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:var(--shadow-md);
+    z-index:20;
+  }
+  .dl-menu.open{display:flex;}
+  .dl-menu-item{
+    display:block;
+    width:100%;
+    padding:10px 12px;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    font:inherit;
+    font-size:.9rem;
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+  }
+  .dl-menu-item:hover{background:#f1f5fc;color:var(--primary);}
   .note{
     margin:20px 0 0;
     font-size:.85rem;
@@ -532,8 +591,16 @@
         </div>
         <h3>Windows</h3>
         <p class="meta">最新版本 v1.0.0</p>
-        <p class="meta-sub">适用于 Windows 10 / 11 x64 位</p>
-        <a class="btn" id="winDownload" href="https://github.com/nihao611/gjck/releases/download/v1.0.0/AutoPowerTool.exe">下载</a>
+        <p class="meta-sub">适用于 Windows 7 ~ Windows 11</p>
+        <div class="dl-split" id="winSplit">
+          <a class="btn split-main" id="winDownload" href="https://github.com/nihao611/gjck/releases/download/v1.0.0/AutoPowerTool.exe">下载</a>
+          <button type="button" class="btn split-arrow" id="winSplitBtn" aria-label="选择版本" aria-expanded="false" aria-haspopup="true">
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="dl-menu" id="winMenu" role="menu">
+            <button type="button" class="dl-menu-item" role="menuitem" data-soon="Windows 32 位版本正在开发中，敬请期待">32 位版本</button>
+          </div>
+        </div>
       </article>
 
       <article class="card dl-card reveal">
@@ -732,8 +799,32 @@
     el.addEventListener('click', function (e) {
       e.preventDefault();
       toast(el.getAttribute('data-soon'));
+      var menu = el.closest('.dl-menu');
+      var split = document.getElementById('winSplit');
+      if (menu && split) {
+        split.classList.remove('open');
+        var btn = document.getElementById('winSplitBtn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
     });
   });
+
+  /* ===== Windows 版本下拉 ===== */
+  var winSplit = document.getElementById('winSplit');
+  var winSplitBtn = document.getElementById('winSplitBtn');
+  if (winSplit && winSplitBtn) {
+    winSplitBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = winSplit.classList.toggle('open');
+      winSplitBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (e) {
+      if (winSplit.classList.contains('open') && !winSplit.contains(e.target)) {
+        winSplit.classList.remove('open');
+        winSplitBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   /* ===== 微信赞赏弹窗 ===== */
   var sponsorBtn = document.getElementById('sponsorBtn');
